@@ -1,0 +1,1673 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print Activity Overview • TopAccess Log Studio</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --navy-rail: #1e4b8a;
+      --navy-rail-dark: #163a6d;
+      --blue: #1d6fe8;
+      --blue-soft: #eff6ff;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-shell: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 50%, #e6edf5 100%);
+      color: var(--text-main);
+      padding: 20px;
+    }
+
+    .app-shell {
+      max-width: 1520px;
+      margin: 0 auto;
+      background: var(--bg-app);
+      border-radius: 18px;
+      box-shadow: var(--shadow-shell);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      overflow: hidden;
+      min-height: calc(100vh - 40px);
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, var(--navy-rail) 0%, var(--navy-rail-dark) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px;
+      gap: 18px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 6px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 860px) {
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .brand-box {
+        border-bottom: none;
+        padding-bottom: 4px;
+      }
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    @media (max-width: 860px) {
+      .nav-btn {
+        width: auto;
+      }
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #93c5fd;
+    }
+
+    .main-area {
+      padding: 22px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .title-block {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .title-accent {
+      width: 4px;
+      border-radius: 4px;
+      background: var(--blue);
+    }
+
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(29, 111, 232, 0.25);
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1558bd;
+      transform: translateY(-1px);
+    }
+
+    .btn-csv {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-csv:hover:not(:disabled) {
+      background: #115e59;
+      transform: translateY(-1px);
+    }
+
+    .btn-csv:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .upload-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .upload-strip.dragover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .upload-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .upload-badge {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .file-status-text {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .file-status-text.error {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .file-input-real {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1040px) {
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-main-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .kpi-sub-label {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1060px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .widget-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .widget-header {
+      background: linear-gradient(90deg, var(--navy-rail) 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .widget-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .widget-meta {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .widget-body {
+      padding: 16px 18px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 195px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .donut-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 186px;
+      height: 186px;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .donut-total-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-total-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .legend-count {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .legend-pct {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      min-width: 46px;
+      text-align: right;
+    }
+
+    .paper-chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .paper-row {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr) 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .paper-size-lbl {
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .paper-track {
+      height: 16px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+    }
+
+    .paper-bar {
+      height: 15px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #1d6fe8, #2563eb);
+      min-width: 3px;
+      transition: width 0.25s ease;
+    }
+
+    .paper-count-lbl {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    .paper-axis {
+      margin-left: 72px;
+      margin-right: 66px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .user-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-rank-row {
+      display: grid;
+      grid-template-columns: 22px 158px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 580px) {
+      .user-rank-row {
+        grid-template-columns: 20px 115px minmax(0, 1fr) 48px;
+      }
+    }
+
+    .rank-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .rank-user {
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-bar-bg {
+      height: 13px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1d6fe8, #2563eb);
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .rank-count {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-bar .f-search {
+      flex: 1.5 1 200px;
+    }
+
+    .filter-bar .f-select {
+      flex: 1 1 135px;
+    }
+
+    .f-input,
+    .f-select {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .f-input:focus,
+    .f-select:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .date-range-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 7px;
+    }
+
+    .date-pick {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      font-family: monospace;
+    }
+
+    .btn-clear-dt {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-all {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset-all:hover {
+      background: #dbeafe;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .table-card.reports-focused {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 111, 232, 0.16), var(--shadow-card);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 520px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1460px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .mono {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .paper-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .st-ok {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .st-warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .st-bad {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .footer-note-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      box-shadow: var(--shadow-card);
+    }
+
+    .footer-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #64748b;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-box" title="TopAccess Print Analytics">
+        <div class="brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" type="button" data-target="overviewSection">
+          <span>&#9638;</span> Dashboard
+        </button>
+        <button id="reportsNavBtn" class="nav-btn" type="button" data-target="tableSection">
+          <span>&#9776;</span> Reports
+        </button>
+        <button class="nav-btn" type="button" data-target="analyticsSection">
+          <span>&#10227;</span> Analytics
+        </button>
+        <button class="nav-btn" type="button" data-target="uploadStrip">
+          <span>&#9881;</span> Settings
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-area">
+      <div class="top-bar">
+        <div class="title-block">
+          <div class="title-accent"></div>
+          <div>
+            <h1 class="page-title">PRINT ACTIVITY OVERVIEW</h1>
+            <p class="page-subtitle">Printer usage &bull; Job log analytics</p>
+          </div>
+        </div>
+
+        <div class="top-right-actions">
+          <div class="date-pill-badge" id="dateRangeBadge">
+            <span>&#128197;</span>
+            <span id="badgeDateText">No CSV loaded</span>
+            <span>&#9662;</span>
+          </div>
+          <a class="btn-outline" href="/">&larr; Printer Status</a>
+        </div>
+      </div>
+
+      <form id="uploadStrip" class="upload-strip" enctype="multipart/form-data">
+        <div class="upload-info">
+          <span class="upload-badge">CSV LOG SOURCE</span>
+          <span id="fileStatus" class="file-status-text">Upload an exported TopAccess CSV file to populate charts &amp; logs.</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button id="chooseBtn" class="btn-outline" type="button">Choose CSV</button>
+          <input id="csvFile" class="file-input-real" name="file" type="file" accept=".csv,text/csv" />
+          <button id="generateBtn" class="btn-primary" type="submit">Generate Overview</button>
+          <button id="exportCsvBtn" class="btn-csv" type="button" disabled title="Download displayed records as CSV">
+            &#8681; Export to CSV
+          </button>
+        </div>
+      </form>
+
+      <section id="overviewSection" class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:#dbeafe; color:#1d6fe8;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 9V2h12v7h2a2 2 0 0 1 2 2v6h-4v5H6v-5H2v-6a2 2 0 0 1 2-2h2zm2-5v5h8V4H8zm0 12v4h8v-4H8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-main-num" id="kpiJobs">0</div>
+            <div class="kpi-sub-label">Total Jobs</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:#d1fae5; color:#059669;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 2h8l6 6v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM7 13h10v2H7v-2zm0 4h7v2H7v-2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-main-num" id="kpiPages">0</div>
+            <div class="kpi-sub-label">Total Pages</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:#ede9fe; color:#6d28d9;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-main-num" id="kpiUsers">0</div>
+            <div class="kpi-sub-label">Unique Users</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:#ccfbf1; color:#0d9488;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="4" y="12" width="4" height="8" rx="1"/>
+              <rect x="10" y="7" width="4" height="13" rx="1"/>
+              <rect x="16" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-main-num" id="kpiAvgPages">0.00</div>
+            <div class="kpi-sub-label">Avg. Pages / Job</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analyticsSection" class="analytics-grid">
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-header-left"><span>&#128202;</span><span>Monthly Job Volume</span></div>
+          </div>
+          <div class="widget-body" id="monthlyChartBody">
+            <div class="empty-msg">Upload a CSV file to view monthly job volume.</div>
+          </div>
+        </div>
+
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-header-left"><span>&#9685;</span><span>Job Type Breakdown</span></div>
+          </div>
+          <div class="widget-body" id="jobTypeBody">
+            <div class="empty-msg">Upload a CSV file to view job type breakdown.</div>
+          </div>
+        </div>
+
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-header-left"><span>&#128196;</span><span>Paper Size Usage</span></div>
+          </div>
+          <div class="widget-body" id="paperSizeBody">
+            <div class="empty-msg">Upload a CSV file to view paper size usage.</div>
+          </div>
+        </div>
+
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-header-left"><span>&#127942;</span><span>Top 5 Users by Job Count</span></div>
+          </div>
+          <div class="widget-body" id="topUsersBody">
+            <div class="empty-msg">Upload a CSV file to view top users.</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="filterSection" class="filter-bar">
+        <input id="searchInput" class="f-input f-search" type="text" autocomplete="off" placeholder="Optional Filter: JobID, User, Document, Size, Department, PIN, Project Code..." />
+        <select id="userFilter" class="f-select" autocomplete="off"><option value="">All Users</option></select>
+        <select id="typeFilter" class="f-select" autocomplete="off"><option value="">All Job Types</option></select>
+        <select id="statusFilter" class="f-select" autocomplete="off"><option value="">All Statuses</option></select>
+        <div class="date-range-group" title="Filter logs by date range">
+          <input id="fromDateCal" class="date-pick" type="date" autocomplete="off" aria-label="From Date" />
+          <span style="color:#64748b; font-weight:700;">-</span>
+          <input id="toDateCal" class="date-pick" type="date" autocomplete="off" aria-label="To Date" />
+          <button id="clearDatesBtn" class="btn-clear-dt" type="button" title="Clear dates">&times;</button>
+        </div>
+        <button id="resetAllFiltersBtn" class="btn-reset-all" type="button" title="Show all CSV records">Show All</button>
+      </div>
+
+      <section id="tableSection" class="table-card">
+        <div class="widget-header">
+          <div class="widget-header-left"><span>&#9776;</span><span>Reports • All CSV Details</span></div>
+          <span class="widget-meta" id="reportRowBadge">0 Rows</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>JobID</th>
+                <th>User Name</th>
+                <th>Domain Name</th>
+                <th>Document Name</th>
+                <th>Date Time</th>
+                <th>Type</th>
+                <th>Department Number</th>
+                <th>Pages</th>
+                <th>Size</th>
+                <th>Status</th>
+                <th>Sets</th>
+                <th>PIN</th>
+                <th>Project Code</th>
+              </tr>
+            </thead>
+            <tbody id="logRows">
+              <tr><td colspan="13" class="empty-msg">No report records loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer-note-bar">
+        <div class="footer-left">
+          <span class="info-circle">i</span>
+          <span id="statusCodeSummary">Status code breakdown will appear after loading a CSV log.</span>
+        </div>
+        <div id="recordBasisText">Based on 0 records in the supplied CSV &bull; Status codes shown without interpretation.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const CSV_COLUMNS = [
+      "JobID", "User Name", "Domain Name", "Document Name",
+      "Date Time", "Type", "Department Number", "Pages",
+      "Size", "Status", "Sets", "PIN", "Project Code"
+    ];
+
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const DONUT_COLORS = ["#1d6fe8", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899"];
+
+    let allRecords = [];
+    let currentFilteredRecords = [];
+    let selectedFile = null;
+    let loadedFileName = "";
+
+    const uploadStrip = document.getElementById("uploadStrip");
+    const chooseBtn = document.getElementById("chooseBtn");
+    const fileInput = document.getElementById("csvFile");
+    const fileStatus = document.getElementById("fileStatus");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const searchInput = document.getElementById("searchInput");
+    const userFilter = document.getElementById("userFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const fromDateCal = document.getElementById("fromDateCal");
+    const toDateCal = document.getElementById("toDateCal");
+    const clearDatesBtn = document.getElementById("clearDatesBtn");
+    const resetAllFiltersBtn = document.getElementById("resetAllFiltersBtn");
+    const tableSection = document.getElementById("tableSection");
+
+    function getField(rec, candidates = []) {
+      if (!rec || typeof rec !== "object") return "";
+      const entries = Object.entries(rec);
+      for (const cand of candidates) {
+        const target = String(cand).toLowerCase().replace(/[^a-z0-9]/g, "");
+        for (const [k, v] of entries) {
+          const normKey = String(k).toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (normKey === target && v !== undefined && v !== null && String(v).trim() !== "") {
+            const s = String(v).trim();
+            if (s.toLowerCase() !== "nan" && s.toLowerCase() !== "none" && s.toLowerCase() !== "null") {
+              return s;
+            }
+          }
+        }
+      }
+      return "";
+    }
+
+    function parseNum(val) {
+      const digits = String(val || "0").replace(/\D+/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function fmtInt(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    function normalizePaperSize(rawVal) {
+      const cleaned = String(rawVal || "").trim();
+      if (!cleaned) return "";
+      const upper = cleaned.toUpperCase().replace(/\s+/g, "");
+      if (upper === "A4" || upper.startsWith("A4(")) return "A4";
+      if (upper === "A3" || upper.startsWith("A3(")) return "A3";
+      if (upper === "A5-R" || upper === "A5R") return "A5-R";
+      if (upper === "A4-R" || upper === "A4R") return "A4-R";
+      if (upper === "LETTER") return "Letter";
+      if (upper === "B5") return "B5";
+      if (upper === "LEGAL") return "Legal";
+      return cleaned;
+    }
+
+    function recToIso(rec) {
+      const dtStr = getField(rec, ["Date Time", "Date and Time", "DateTime", "_iso_date"]);
+      const isoMatch = dtStr.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
+      const dmyMatch = dtStr.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+      if (dmyMatch) {
+        const p1 = parseInt(dmyMatch[1], 10);
+        const p2 = parseInt(dmyMatch[2], 10);
+        const y = dmyMatch[3];
+        let mo = p2, d = p1;
+        if (p2 > 12 && p1 >= 1 && p1 <= 12) {
+          mo = p1; d = p2;
+        }
+        return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function pickerToIso(inputEl) {
+      if (!inputEl) return "";
+      const raw = String(inputEl.value || "").trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : "";
+    }
+
+    function setFileMsg(msg, isError = false) {
+      fileStatus.textContent = msg;
+      fileStatus.classList.toggle("error", isError);
+    }
+
+    function clearAllFiltersState() {
+      searchInput.value = "";
+      userFilter.value = "";
+      typeFilter.value = "";
+      statusFilter.value = "";
+      fromDateCal.value = "";
+      toDateCal.value = "";
+    }
+
+    chooseBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        selectedFile = fileInput.files[0];
+        setFileMsg(`Selected: ${selectedFile.name}`);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((ev) =>
+      uploadStrip.addEventListener(ev, (e) => { e.preventDefault(); uploadStrip.classList.add("dragover"); })
+    );
+    ["dragleave", "drop"].forEach((ev) =>
+      uploadStrip.addEventListener(ev, (e) => { e.preventDefault(); uploadStrip.classList.remove("dragover"); })
+    );
+    uploadStrip.addEventListener("drop", (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        selectedFile = files[0];
+        setFileMsg(`Selected: ${selectedFile.name}`);
+      }
+    });
+
+    function populateSelect(selectEl, items, defaultLabel) {
+      selectEl.innerHTML = `<option value="">${defaultLabel}</option>`;
+      items.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        selectEl.appendChild(opt);
+      });
+      selectEl.value = "";
+    }
+
+    function statusBadge(val) {
+      const s = String(val || "").toLowerCase();
+      if (s.includes("ok") || s.includes("complete") || s.includes("success") || s === "4000") {
+        return `<span class="badge-status st-ok">${val || "-"}</span>`;
+      }
+      if (s.includes("cancel") || s.includes("error") || s.includes("fail")) {
+        return `<span class="badge-status st-bad">${val || "-"}</span>`;
+      }
+      return `<span class="badge-status st-warn">${val || "-"}</span>`;
+    }
+
+    function updateDateBadge(records) {
+      const dates = records.map(recToIso).filter(Boolean).sort();
+      if (dates.length === 0) {
+        document.getElementById("badgeDateText").textContent = "No date range";
+        return;
+      }
+      const fmt = (iso) => {
+        const [y, m, d] = iso.split("-");
+        return `${d} ${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+      };
+      document.getElementById("badgeDateText").textContent =
+        dates[0] === dates[dates.length - 1] ? fmt(dates[0]) : `${fmt(dates[0])} - ${fmt(dates[dates.length - 1])}`;
+    }
+
+    function renderMonthlyChart(records) {
+      const container = document.getElementById("monthlyChartBody");
+      if (!records.length) {
+        container.innerHTML = `<div class="empty-msg">No monthly records to display.</div>`;
+        return;
+      }
+
+      const monthCounts = {};
+      records.forEach((r) => {
+        const iso = recToIso(r);
+        if (iso) {
+          const [, m] = iso.split("-");
+          const idx = parseInt(m, 10) - 1;
+          const label = MONTH_NAMES[idx] || m;
+          monthCounts[label] = (monthCounts[label] || 0) + 1;
+        }
+      });
+
+      const orderedKeys = MONTH_NAMES.filter((m) => monthCounts[m] > 0);
+      if (!orderedKeys.length) {
+        container.innerHTML = `<div class="empty-msg">No valid dates found in logs.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(...orderedKeys.map((k) => monthCounts[k]), 1);
+      const niceMax = Math.ceil((maxVal * 1.15) / 100) * 100 || 100;
+
+      const barsHtml = orderedKeys.map((m) => {
+        const val = monthCounts[m];
+        const pct = Math.max(4, Math.round((val / niceMax) * 100));
+        return `
+          <div style="flex:1; min-width:34px; display:flex; flex-direction:column; align-items:center; height:195px; justify-content:flex-end;">
+            <span style="font-size:0.74rem; font-weight:700; color:#0f172a; margin-bottom:4px; font-variant-numeric:tabular-nums;">${fmtInt(val)}</span>
+            <div style="width:62%; max-width:44px; height:${pct}%; border-radius:5px 5px 0 0; background:linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); transition:height 0.25s ease;"></div>
+            <span style="font-size:0.75rem; color:#475569; margin-top:7px; font-weight:500;">${m}</span>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div style="display:flex; gap:10px; align-items:flex-end;">
+          <div style="height:172px; margin-bottom:23px; display:flex; flex-direction:column; justify-content:space-between; font-size:0.72rem; color:#64748b; font-variant-numeric:tabular-nums; text-align:right; padding-right:4px;">
+            <span>${fmtInt(niceMax)}</span>
+            <span>${fmtInt(Math.round(niceMax * 0.75))}</span>
+            <span>${fmtInt(Math.round(niceMax * 0.5))}</span>
+            <span>${fmtInt(Math.round(niceMax * 0.25))}</span>
+            <span>0</span>
+          </div>
+          <div style="flex:1; display:flex; align-items:flex-end; gap:6px; border-bottom:1px solid #cbd5e1; padding-bottom:2px;">
+            ${barsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJobTypeDonut(records) {
+      const container = document.getElementById("jobTypeBody");
+      if (!records.length) {
+        container.innerHTML = `<div class="empty-msg">No job type data to display.</div>`;
+        return;
+      }
+
+      const counts = {};
+      records.forEach((r) => {
+        const jt = getField(r, ["Type", "Job Type", "JobType"]) || "Other";
+        counts[jt] = (counts[jt] || 0) + 1;
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const total = records.length;
+      const radius = 64;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const circlesSvg = entries.map(([, cnt], idx) => {
+        const frac = cnt / total;
+        const dash = frac * circumference;
+        const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+        const el = `<circle cx="93" cy="93" r="${radius}" fill="none" stroke="${color}" stroke-width="24" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 93 93)"/>`;
+        offset += dash;
+        return el;
+      }).join("");
+
+      const legendHtml = entries.map(([label, cnt], idx) => {
+        const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+        const pct = ((cnt / total) * 100).toFixed(1);
+        return `
+          <div class="legend-row">
+            <span class="legend-dot" style="background:${color};"></span>
+            <span class="legend-name">${label}</span>
+            <span class="legend-count">${fmtInt(cnt)}</span>
+            <span class="legend-pct">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg width="186" height="186" viewBox="0 0 186 186">
+              <circle cx="93" cy="93" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="24"/>
+              ${circlesSvg}
+            </svg>
+            <div class="donut-center">
+              <div class="donut-total-val">${fmtInt(total)}</div>
+              <div class="donut-total-lbl">Total Jobs</div>
+            </div>
+          </div>
+          <div class="legend-list">${legendHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderPaperSizeChart(records) {
+      const container = document.getElementById("paperSizeBody");
+      if (!records.length) {
+        container.innerHTML = `<div class="empty-msg">No paper size data to display.</div>`;
+        return;
+      }
+
+      const counts = {};
+      records.forEach((r) => {
+        const rawSize = getField(r, ["Size", "Paper Size", "PaperSize"]);
+        const sizeLabel = normalizePaperSize(rawSize);
+        if (sizeLabel) {
+          counts[sizeLabel] = (counts[sizeLabel] || 0) + 1;
+        }
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        container.innerHTML = `<div class="empty-msg">No paper size entries found in CSV.</div>`;
+        return;
+      }
+
+      const topVal = Math.max(...entries.map(([, c]) => c), 1);
+      const axisMax = Math.max(5000, Math.ceil(topVal / 1000) * 1000);
+
+      const rowsHtml = entries.map(([sizeLabel, cnt]) => {
+        const pct = Math.min(100, Math.max(0.5, (cnt / axisMax) * 100));
+        return `
+          <div class="paper-row">
+            <span class="paper-size-lbl">${sizeLabel}</span>
+            <div class="paper-track">
+              <div class="paper-bar" style="width:${pct}%;"></div>
+            </div>
+            <span class="paper-count-lbl">${fmtInt(cnt)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) =>
+        `<span>${fmtInt(Math.round(axisMax * t))}</span>`
+      ).join("");
+
+      container.innerHTML = `
+        <div class="paper-chart-box">
+          ${rowsHtml}
+          <div class="paper-axis">${ticks}</div>
+        </div>
+      `;
+    }
+
+    function renderTopUsersChart(records) {
+      const container = document.getElementById("topUsersBody");
+      if (!records.length) {
+        container.innerHTML = `<div class="empty-msg">No user activity to display.</div>`;
+        return;
+      }
+
+      const counts = {};
+      records.forEach((r) => {
+        const u = getField(r, ["User Name", "UserName"]) || "Unknown";
+        counts[u] = (counts[u] || 0) + 1;
+      });
+
+      const top5 = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxVal = Math.max(...top5.map(([, c]) => c), 1);
+
+      const rowsHtml = top5.map(([user, cnt], idx) => {
+        const pct = Math.max(4, Math.round((cnt / maxVal) * 100));
+        return `
+          <div class="user-rank-row">
+            <span class="rank-num">${idx + 1}</span>
+            <span class="rank-user" title="${user}">${user}</span>
+            <div class="rank-bar-bg">
+              <div class="rank-bar-fill" style="width:${pct}%;"></div>
+            </div>
+            <span class="rank-count">${fmtInt(cnt)}</span>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="user-rank-list">${rowsHtml}</div>`;
+    }
+
+    function updateKpisAndFooter(records) {
+      let pages = 0;
+      const users = new Set();
+      const statusCounts = {};
+
+      records.forEach((r) => {
+        pages += parseNum(getField(r, ["Pages", "Number of Pages"]));
+        const u = getField(r, ["User Name", "UserName"]);
+        if (u) users.add(u);
+        const st = getField(r, ["Status", "Job Status"]) || "Unknown";
+        statusCounts[st] = (statusCounts[st] || 0) + 1;
+      });
+
+      const jobsCount = records.length;
+      const avgPages = jobsCount > 0 ? (pages / jobsCount).toFixed(2) : "0.00";
+
+      document.getElementById("kpiJobs").textContent = fmtInt(jobsCount);
+      document.getElementById("kpiPages").textContent = fmtInt(pages);
+      document.getElementById("kpiUsers").textContent = fmtInt(users.size);
+      document.getElementById("kpiAvgPages").textContent = avgPages;
+
+      const st4000 = statusCounts["4000"] || statusCounts["OK"] || statusCounts["Completed"] || 0;
+      const otherSt = Math.max(0, jobsCount - st4000);
+      const pct4000 = jobsCount > 0 ? ((st4000 / jobsCount) * 100).toFixed(1) : "0.0";
+      const pctOther = jobsCount > 0 ? ((otherSt / jobsCount) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("statusCodeSummary").innerHTML =
+        `Status code 4000: <strong>${fmtInt(st4000)} jobs (${pct4000}%)</strong> &nbsp;|&nbsp; Other status codes: <strong>${fmtInt(otherSt)} jobs (${pctOther}%)</strong>`;
+      document.getElementById("recordBasisText").textContent =
+        `Based on ${fmtInt(jobsCount)} records in the supplied CSV • Status codes shown without interpretation.`;
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val ?? "");
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function exportFilteredToCsv() {
+      if (!currentFilteredRecords || currentFilteredRecords.length === 0) return;
+
+      const lines = [
+        CSV_COLUMNS.map(escapeCsvCell).join(","),
+        ...currentFilteredRecords.map((rec) =>
+          CSV_COLUMNS.map((col) => escapeCsvCell(rec[col] ?? "")).join(",")
+        ),
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const baseName = (loadedFileName || "topaccess_logs").replace(/\.csv$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      const fIso = pickerToIso(fromDateCal);
+      const tIso = pickerToIso(toDateCal);
+      const suffix = (fIso || tIso) ? `_${fIso || "start"}_to_${tIso || "end"}` : "_all_records";
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}${suffix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAllTableRows(records) {
+      const tbody = document.getElementById("logRows");
+      tbody.innerHTML = "";
+
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="13" class="empty-msg">No matching report records found.</td></tr>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      records.forEach((r) => {
+        const jobId = getField(r, ["JobID", "Job Id"]) || "-";
+        const userName = getField(r, ["User Name", "UserName"]) || "-";
+        const domainName = getField(r, ["Domain Name", "DomainName"]) || "-";
+        const docName = getField(r, ["Document Name", "DocumentName"]) || "-";
+        const dtVal = getField(r, ["Date Time", "Date and Time", "DateTime"]) || "-";
+        const typeVal = getField(r, ["Type", "Job Type", "JobType"]) || "-";
+        const deptNo = getField(r, ["Department Number", "DepartmentNumber"]) || "-";
+        const pagesVal = getField(r, ["Pages", "Number of Pages"]) || "0";
+        const sizeVal = normalizePaperSize(getField(r, ["Size", "Paper Size", "PaperSize"])) || "-";
+        const statusVal = getField(r, ["Status", "Job Status"]) || "-";
+        const setsVal = getField(r, ["Sets", "Number of Sets"]) || "0";
+        const pinVal = getField(r, ["PIN"]) || "-";
+        const projCode = getField(r, ["Project Code", "ProjectCode"]) || "-";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono">${jobId}</td>
+          <td>${userName}</td>
+          <td>${domainName}</td>
+          <td>${docName}</td>
+          <td class="mono">${dtVal}</td>
+          <td><strong>${typeVal}</strong></td>
+          <td class="mono">${deptNo}</td>
+          <td class="mono">${pagesVal}</td>
+          <td><span class="paper-pill">${sizeVal}</span></td>
+          <td>${statusBadge(statusVal)}</td>
+          <td class="mono">${setsVal}</td>
+          <td class="mono">${pinVal}</td>
+          <td class="mono">${projCode}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function renderFilteredDashboard() {
+      const q = searchInput.value.trim().toLowerCase();
+      const uVal = userFilter.value;
+      const tVal = typeFilter.value;
+      const sVal = statusFilter.value;
+
+      let fIso = pickerToIso(fromDateCal);
+      let tIso = pickerToIso(toDateCal);
+      if (fIso && tIso && fIso > tIso) {
+        const tmp = fIso; fIso = tIso; tIso = tmp;
+      }
+
+      const hasActiveFilter = Boolean(q || uVal || tVal || sVal || fIso || tIso);
+
+      const filtered = hasActiveFilter
+        ? allRecords.filter((r) => {
+            const rUser = getField(r, ["User Name", "UserName"]);
+            const rType = getField(r, ["Type", "Job Type", "JobType"]);
+            const rStatus = getField(r, ["Status", "Job Status"]);
+
+            if (uVal && rUser !== uVal) return false;
+            if (tVal && rType !== tVal) return false;
+            if (sVal && rStatus !== sVal) return false;
+
+            if (fIso || tIso) {
+              const rIso = recToIso(r);
+              if (!rIso) return false;
+              if (fIso && rIso < fIso) return false;
+              if (tIso && rIso > tIso) return false;
+            }
+
+            if (q) {
+              const hay = Object.values(r || {}).map((v) => String(v ?? "")).join(" ").toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+        : allRecords.slice();
+
+      currentFilteredRecords = filtered;
+      exportCsvBtn.disabled = filtered.length === 0;
+      document.getElementById("reportRowBadge").textContent = `${fmtInt(filtered.length)} / ${fmtInt(allRecords.length)} Rows`;
+
+      updateDateBadge(filtered);
+      updateKpisAndFooter(filtered);
+      renderMonthlyChart(filtered);
+      renderJobTypeDonut(filtered);
+      renderPaperSizeChart(filtered);
+      renderTopUsersChart(filtered);
+      renderAllTableRows(filtered);
+
+      if (loadedFileName) {
+        const rangePart = (fIso || tIso) ? ` | Date: ${fIso || "start"} to ${tIso || "end"}` : "";
+        const modeLabel = hasActiveFilter ? "Filtered" : "All Details";
+        setFileMsg(`Loaded: ${loadedFileName} — ${modeLabel}: ${fmtInt(filtered.length)} / ${fmtInt(allRecords.length)} records${rangePart}`, false);
+      }
+    }
+
+    uploadStrip.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileToSend = selectedFile || (fileInput.files && fileInput.files[0]);
+      if (!fileToSend) {
+        setFileMsg("Please choose a .csv file first.", true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileToSend);
+      setFileMsg(`Parsing ${fileToSend.name}...`, false);
+
+      try {
+        const res = await fetch("/api/parse-log", { method: "POST", body: formData });
+        const payload = await res.json();
+        if (!res.ok) {
+          setFileMsg(`Error: ${payload.error || "Failed to parse CSV"}`, true);
+          return;
+        }
+
+        allRecords = payload.records || [];
+        loadedFileName = fileToSend.name;
+
+        const usersList = (payload.filters && payload.filters.users) ||
+          [...new Set(allRecords.map((r) => getField(r, ["User Name", "UserName"])).filter(Boolean))].sort();
+        const typesList = (payload.filters && payload.filters.job_types) ||
+          [...new Set(allRecords.map((r) => getField(r, ["Type", "Job Type", "JobType"])).filter(Boolean))].sort();
+        const statusesList = (payload.filters && payload.filters.statuses) ||
+          [...new Set(allRecords.map((r) => getField(r, ["Status", "Job Status"])).filter(Boolean))].sort();
+
+        populateSelect(userFilter, usersList, "All Users");
+        populateSelect(typeFilter, typesList, "All Job Types");
+        populateSelect(statusFilter, statusesList, "All Statuses");
+
+        clearAllFiltersState();
+        renderFilteredDashboard();
+      } catch (err) {
+        setFileMsg(`Upload failed: ${err.message}`, true);
+      }
+    });
+
+    exportCsvBtn.addEventListener("click", exportFilteredToCsv);
+
+    clearDatesBtn.addEventListener("click", () => {
+      fromDateCal.value = "";
+      toDateCal.value = "";
+      renderFilteredDashboard();
+    });
+
+    resetAllFiltersBtn.addEventListener("click", () => {
+      clearAllFiltersState();
+      renderFilteredDashboard();
+    });
+
+    [searchInput, userFilter, typeFilter, statusFilter, fromDateCal, toDateCal].forEach((el) => {
+      el.addEventListener("input", renderFilteredDashboard);
+      el.addEventListener("change", renderFilteredDashboard);
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.getAttribute("data-target");
+        const targetEl = document.getElementById(targetId);
+        if (targetId === "tableSection") {
+          tableSection.classList.add("reports-focused");
+          setTimeout(() => tableSection.classList.remove("reports-focused"), 1400);
+        }
+        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    clearAllFiltersState();
+  </script>
+</body>
+</html>

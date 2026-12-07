@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Printer Status Dashboard</title>
+  <style>
+    :root {
+      --bg-base: #070d19;
+      --tab-shell-bg: rgba(15, 23, 42, 0.72);
+      --printer-tab-bg: rgba(19, 30, 52, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --light-green: #86efac;
+      --on-bg: rgba(134, 239, 172, 0.14);
+      --on-border: rgba(134, 239, 172, 0.45);
+      --off: #ef4444;
+      --off-bg: rgba(239, 68, 68, 0.14);
+      --off-border: rgba(239, 68, 68, 0.38);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #070d19;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.16), transparent),
+        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(134, 239, 172, 0.08), transparent);
+      color: var(--text-primary);
+      padding: 32px 20px;
+    }
+
+    .container { max-width: 1360px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.025em; }
+
+    .header-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      color: #93c5fd;
+      text-decoration: none;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-next:hover {
+      background: rgba(37, 99, 235, 0.24);
+      border-color: #93c5fd;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-check:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    }
+
+    .btn-check:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-check:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-check.loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .panel {
+      background: var(--tab-shell-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); font-weight: 600; }
+    .summary-val { font-size: 1.65rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .val-on { color: var(--light-green); }
+    .val-off { color: #f87171; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .grid, .summary { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--printer-tab-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.is-on {
+      border-color: var(--light-green);
+      box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.35), 0 0 22px rgba(134, 239, 172, 0.14);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .p-name { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+    .p-ip { font-family: monospace; color: #93c5fd; font-size: 0.86rem; margin-top: 5px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .on { background: var(--on-bg); color: var(--light-green); border: 1px solid var(--on-border); }
+    .on .badge-dot { background: var(--light-green); box-shadow: 0 0 8px var(--light-green); }
+    .off { background: var(--off-bg); color: #f87171; border: 1px solid var(--off-border); }
+    .off .badge-dot { background: var(--off); }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(7, 13, 25, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      padding: 12px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* TopAccess link hover highlight */
+    .topaccess-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .topaccess-link:hover {
+      background: rgba(59, 130, 246, 0.28);
+      color: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 0 14px rgba(96, 165, 250, 0.45);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Office Printer Status Dashboard</h1>
+      <div class="header-actions">
+        <a class="btn-next" href="/log-analyzer">Next Step: TopAccess Log Analyzer &rarr;</a>
+        <button id="refreshBtn" class="btn-check" type="button" onclick="loadPrinters()">
+          <span class="spinner"></span>
+          <span id="btnLabel">Check Now</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="summary">
+        <div class="summary-card"><span class="summary-label">Total Printers</span><span class="summary-val" id="totalCount">0</span></div>
+        <div class="summary-card"><span class="summary-label">ON</span><span class="summary-val val-on" id="onCount">0</span></div>
+        <div class="summary-card"><span class="summary-label">OFF</span><span class="summary-val val-off" id="offCount">0</span></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <script>
+    async function loadPrinters() {
+      const btn = document.getElementById("refreshBtn");
+      const label = document.getElementById("btnLabel");
+      const grid = document.getElementById("grid");
+
+      btn.disabled = true;
+      btn.classList.add("loading");
+      label.textContent = "Checking...";
+
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        grid.innerHTML = "";
+        let on = 0, off = 0;
+
+        data.forEach((p) => {
+          const isOn = p.status === "ON";
+          if (isOn) on++; else off++;
+          const div = document.createElement("div");
+          div.className = "card" + (isOn ? " is-on" : "");
+          div.innerHTML = `
+            <div class="card-top">
+              <div><div class="p-name">${p.name}</div><div class="p-ip">IP: ${p.ip}</div></div>
+              <span class="badge ${isOn ? "on" : "off"}"><span class="badge-dot"></span>${p.status}</span>
+            </div>
+            <div class="meta">
+              <div>Date: ${p.last_checked_date}</div>
+              <div>Time: ${p.last_checked_time}</div>
+            </div>
+            <div class="card-foot">
+              <span>Port :10443</span>
+              <a class="topaccess-link" href="${p.url}" target="_blank" rel="noopener noreferrer">Open TopAccess &#8599;</a>
+            </div>`;
+          grid.appendChild(div);
+        });
+
+        document.getElementById("totalCount").textContent = data.length;
+        document.getElementById("onCount").textContent = on;
+        document.getElementById("offCount").textContent = off;
+      } catch (e) {
+        grid.innerHTML = `<div class="card">Error loading /api/status: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+        label.textContent = "Check Now";
+      }
+    }
+
+    loadPrinters();
+    setInterval(loadPrinters, 30000);
+  </script>
+</body>
+</html>
